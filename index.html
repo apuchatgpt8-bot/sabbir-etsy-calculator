@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sabbir's Etsy Discount Calculator</title>
+<style>
+  :root { color-scheme: light; --ink:#202938; --muted:#667085; --line:#e5e7eb; --accent:#147d64; --soft:#f3f7f6; }
+  * { box-sizing:border-box; }
+  body { margin:0; min-height:100vh; padding:28px 16px; display:grid; place-items:center; background:linear-gradient(135deg,#f5f7fa,#edf4f1); font-family:Arial,Helvetica,sans-serif; color:var(--ink); }
+  .app { width:min(100%,480px); background:white; border:1px solid var(--line); border-radius:22px; padding:26px; box-shadow:0 18px 55px rgba(31,41,55,.10); }
+  .top { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:8px; }
+  h1 { font-size:24px; margin:0; letter-spacing:-.5px; }
+  .pill { font-size:11px; font-weight:700; color:var(--accent); background:#e8f5f0; padding:7px 10px; border-radius:30px; white-space:nowrap; }
+  .sub { color:var(--muted); font-size:13px; margin:7px 0 24px; }
+  label { display:block; font-size:13px; font-weight:700; margin:17px 0 8px; }
+  .input-wrap { position:relative; }
+  .prefix,.suffix { position:absolute; top:50%; transform:translateY(-50%); color:var(--muted); font-weight:700; }
+  .prefix { left:14px; } .suffix { right:14px; }
+  input { width:100%; border:1px solid #d8dee6; border-radius:11px; padding:14px 42px 14px 34px; font-size:18px; outline:none; color:var(--ink); background:#fff; }
+  input:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(20,125,100,.12); }
+  .quick { display:flex; flex-wrap:wrap; gap:8px; margin-top:11px; }
+  .quick button { border:1px solid #dce4e1; background:#fff; color:#344054; border-radius:9px; padding:8px 12px; cursor:pointer; font-weight:700; }
+  .quick button:hover,.quick button.active { background:#e8f5f0; border-color:#91c9b8; color:#116b56; }
+  .result { background:var(--soft); border:1px solid #e1eee9; border-radius:15px; padding:19px; margin-top:24px; }
+  .result-title { text-align:center; font-size:11px; color:var(--muted); font-weight:800; letter-spacing:1px; }
+  .final { text-align:center; font-size:42px; font-weight:800; color:var(--accent); margin:8px 0 5px; }
+  .off { display:table; margin:0 auto 17px; border-radius:30px; background:#dff3e9; color:#126b50; padding:6px 11px; font-size:12px; font-weight:800; }
+  .row { display:flex; justify-content:space-between; gap:15px; padding:10px 0; border-top:1px solid #dfe9e5; font-size:14px; }
+  .row span:first-child { color:var(--muted); }
+  .green { color:var(--accent); font-weight:700; }
+  .reset { width:100%; border:1px solid var(--line); background:#fff; border-radius:11px; padding:12px; margin-top:16px; cursor:pointer; font-weight:700; color:#344054; }
+  .reset:hover { background:#f8fafc; }
+  .note { color:var(--muted); font-size:11px; line-height:1.5; margin:15px 2px 0; text-align:center; }
+  .error { color:#b42318; font-size:12px; min-height:16px; margin-top:7px; }
+  @media(max-width:420px){ .app{padding:21px} h1{font-size:21px}.final{font-size:36px} }
+</style>
+</head>
+<body>
+<main class="app">
+  <div class="top">
+    <h1>Sabbir's Etsy Discount Calculator</h1>
+    <span class="pill">FREE · OFFLINE</span>
+  </div>
+  <p class="sub">Quickly calculate your discounted listing price in USD.</p>
+
+  <label for="price">Original product price</label>
+  <div class="input-wrap">
+    <span class="prefix">$</span>
+    <input id="price" type="number" min="0" step="0.01" value="5.00" inputmode="decimal" aria-label="Original product price in USD">
+  </div>
+
+  <label for="discount">Discount percentage</label>
+  <div class="input-wrap">
+    <input id="discount" type="number" min="0" max="100" step="1" value="50" inputmode="decimal" aria-label="Discount percentage">
+    <span class="suffix">%</span>
+  </div>
+  <div class="quick" aria-label="Quick discount choices">
+    <button data-value="10">10%</button><button data-value="15">15%</button>
+    <button data-value="20">20%</button><button data-value="25">25%</button>
+    <button data-value="30">30%</button><button data-value="35">35%</button>
+    <button data-value="40">40%</button><button data-value="45">45%</button>
+    <button data-value="50" class="active">50%</button><button data-value="55">55%</button>
+    <button data-value="60">60%</button><button data-value="65">65%</button>
+    <button data-value="70">70%</button><button data-value="75">75%</button>
+    <button data-value="80">80%</button><button data-value="90">90%</button>
+  </div>
+  <div class="error" id="error" role="alert"></div>
+
+  <section class="result" aria-live="polite">
+    <div class="result-title">FINAL SELLING PRICE</div>
+    <div class="final" id="final">$2.50</div>
+    <div class="off" id="off">50% OFF</div>
+    <div class="row"><span>Original price</span><strong id="original">$5.00</strong></div>
+    <div class="row"><span>Discount amount</span><strong class="green" id="saving">−$2.50</strong></div>
+    <div class="row"><strong>Customer pays</strong><strong id="pays">$2.50</strong></div>
+  </section>
+
+  <button class="reset" id="reset" type="button">↻ Reset calculator</button>
+  <p class="note">All calculations are in USD. Etsy fees, taxes and other charges are not included. This app works offline and does not send or store your prices.</p>
+</main>
+<script>
+(() => {
+  const price = document.getElementById('price');
+  const discount = document.getElementById('discount');
+  const money = n => '$' + n.toFixed(2);
+  const error = document.getElementById('error');
+  const buttons = [...document.querySelectorAll('.quick button')];
+
+  function calculate() {
+    const p = Number(price.value);
+    const d = Number(discount.value);
+    const valid = price.value.trim() !== '' && discount.value.trim() !== '' &&
+      Number.isFinite(p) && Number.isFinite(d) && p >= 0 && d >= 0 && d <= 100;
+    if (!valid) {
+      error.textContent = 'Enter a price of 0 or more and a discount between 0% and 100%.';
+      return;
+    }
+    error.textContent = '';
+    const saved = p * d / 100;
+    const total = p - saved;
+    document.getElementById('final').textContent = money(total);
+    document.getElementById('off').textContent = d + '% OFF';
+    document.getElementById('original').textContent = money(p);
+    document.getElementById('saving').textContent = '−' + money(saved);
+    document.getElementById('pays').textContent = money(total);
+    buttons.forEach(b => b.classList.toggle('active', Number(b.dataset.value) === d));
+  }
+
+  price.addEventListener('input', calculate);
+  discount.addEventListener('input', calculate);
+  buttons.forEach(b => b.addEventListener('click', () => { discount.value = b.dataset.value; calculate(); }));
+  document.getElementById('reset').addEventListener('click', () => {
+    price.value = '5.00'; discount.value = '50'; calculate(); price.focus();
+  });
+  calculate();
+})();
+</script>
+</body>
+</html>
